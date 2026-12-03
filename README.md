@@ -87,7 +87,6 @@ source is insufficient to boot without the separately supplied inputs.
 - `screenshots/`: screenshots of HP-150 applications running inside MAME.
 - `emulator_install.md`: short Mint 22 installation sequence.
 - `emulator_readme.md`: detailed operating manual.
-- `PUBLICATION_REVIEW.md`: release selection and history-audit summary.
 - `THIRD_PARTY_NOTICES.md`: upstream attribution and licence boundaries.
 
 ## Verification
