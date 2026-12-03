@@ -1,0 +1,36 @@
+--- a/src/devices/machine/i8291a.cpp
++++ b/src/devices/machine/i8291a.cpp
+@@ -203,20 +203,21 @@
+ 
+ uint8_t i8291a_device::din_r()
+ {
+-	LOGMASKED(LOG_REG, "%s: %02X\n", __FUNCTION__, m_din);
++	const uint8_t data = m_din;
++	LOGMASKED(LOG_REG, "%s: %02X\n", __FUNCTION__, data);
+ 	if (!machine().side_effects_disabled()) {
+ 		m_din_flag = false;
+ 		m_ints1 &= ~REG_INTS1_BI;
+ 		update_int();
+ 		run_fsm();
+ 	}
+-	return m_din;
++	return data;
+ }
+ 
+ void i8291a_device::update_int()
+ {
+ 	bool dreq = ((m_ie2 & REG_IE2_DMAO) && (m_ints1 & REG_INTS1_BO)) |
+-			((m_ie2 & REG_IE2_DMAI)  && (m_ints1 & REG_INTS1_BI));
++			((m_ie2 & REG_IE2_DMAI)  && m_din_flag);
+ 
+ 	if (m_dreq_out != dreq) {
+ 		LOGMASKED(LOG_INT, "%s: dreq %s\n", __FUNCTION__, dreq ? "true" : "false");
+@@ -760,7 +761,7 @@
+ 		m_cpt_flag = false;
+ 		m_apt_flag = false;
+ 		//LOG("m_rdy: %d m_cpt_flag: %d m_apt_flag: %d, m_din_flag %d\n", m_rdy, m_cpt_flag, m_apt_flag, m_din_flag);
+-		if (m_atn || m_rdy)
++		if (m_atn || (!m_apt_flag && !m_cpt_flag && !m_din_flag))
+ 			update_state(m_ah_state, acceptor_handshake_state::ACRS);
+ 		break;
+ 

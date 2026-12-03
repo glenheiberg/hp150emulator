@@ -1,0 +1,92 @@
+--- a/src/devices/bus/ieee488/hp9133.cpp
++++ b/src/devices/bus/ieee488/hp9133.cpp
+@@ -35,6 +35,8 @@
+ 	hp9133_device(const machine_config &mconfig, const char *tag, device_t *owner, uint32_t clock);
+ 
+ protected:
++	hp9133_device(const machine_config &mconfig, device_type type, const char *tag, device_t *owner, uint32_t clock);
++
+ 	// device_t implementation
+ 	virtual void device_start() override ATTR_COLD;
+ 	virtual void device_reset() override ATTR_COLD;
+@@ -170,8 +172,20 @@
+ 	uint8_t m_hdc_cmd;
+ };
+ 
+-hp9133_device::hp9133_device(const machine_config &mconfig, const char *tag, device_t *owner, uint32_t clock) :
+-	device_t{mconfig, GPIB_HP9133, tag, owner, clock},
++class hp9134_device : public hp9133_device
++{
++public:
++ hp9134_device(const machine_config &mconfig, const char *tag, device_t *owner, uint32_t clock)
++  : hp9133_device(mconfig, GPIB_HP9134, tag, owner, clock) { }
++protected:
++ virtual const tiny_rom_entry *device_rom_region() const override ATTR_COLD;
++};
++
++hp9133_device::hp9133_device(const machine_config &mconfig, const char *tag, device_t *owner, uint32_t clock)
++ : hp9133_device(mconfig, GPIB_HP9133, tag, owner, clock) { }
++
++hp9133_device::hp9133_device(const machine_config &mconfig, device_type type, const char *tag, device_t *owner, uint32_t clock) :
++ device_t{mconfig, type, tag, owner, clock},
+ 	device_ieee488_interface{mconfig, *this},
+ 	m_cpu{*this, "cpu"},
+ 	m_gpib{*this, "i8291a"},
+@@ -295,10 +309,11 @@
+ 	// HP firmware tests whether ECC errors are detected. MAME's WD2010
+ 	// doesn't emulate ECC so patch the ROM to ignore the ECC test result.
+ 	uint8_t *rom = memregion("cpu")->base();
+-	rom[0x279e] = 0x12;
+-	rom[0x279f] = 0x12;
++	const unsigned ecc_branch = type() == GPIB_HP9134 ? 0x278b : 0x279e;
++ rom[ecc_branch] = 0x12;
++ rom[ecc_branch + 1] = 0x12;
+ 	// disable ROM checksum
+-	rom[0x36ea] = 0x20;
++	rom[type() == GPIB_HP9134 ? 0x36c7 : 0x36ea] = 0x20;
+ 
+ 	m_motor_timer = timer_alloc(FUNC(hp9133_device::floppy_motor_timeout), this);
+ 	m_index_timer = timer_alloc(FUNC(hp9133_device::index_timer), this);
+@@ -869,6 +884,17 @@
+ 	ROM_LOAD("09133-89210_9133.bin", 0x4000, 0x4000, CRC(08f825e2) SHA1(61766b1f64473c17f01cbc97bd817f6076827d6a))
+ ROM_END
+ 
++ROM_START(hp9134)
++ ROM_REGION(0x8000, "cpu", 0)
++ ROM_LOAD("09133-89106_9134.bin", 0x0000, 0x4000, CRC(4a8afa2b) SHA1(7f15afc545862ba460b3075ec33645bfd3ebd312))
++ ROM_LOAD("09133-89206_9134.bin", 0x4000, 0x4000, CRC(6033198a) SHA1(713fc3ac58ca1240c66ff3ae8d700c744029d0a7))
++ROM_END
++
++const tiny_rom_entry *hp9134_device::device_rom_region() const
++{
++ return ROM_NAME(hp9134);
++}
++
+ const tiny_rom_entry *hp9133_device::device_rom_region() const
+ {
+ 	return ROM_NAME(hp9133);
+@@ -877,3 +903,5 @@
+ } // anonymous namespace
+ 
+ DEFINE_DEVICE_TYPE_PRIVATE(GPIB_HP9133, device_ieee488_interface, hp9133_device, "hp9133", "HP9133 Floppy/Fixed disk drive")
++
++DEFINE_DEVICE_TYPE_PRIVATE(GPIB_HP9134, device_ieee488_interface, hp9134_device, "hp9134", "HP9134 Fixed disk drive")
+--- a/src/devices/bus/ieee488/hp9133.h
++++ b/src/devices/bus/ieee488/hp9133.h
+@@ -14,5 +14,6 @@
+ #pragma once
+ 
+ DECLARE_DEVICE_TYPE(GPIB_HP9133, device_ieee488_interface)
++DECLARE_DEVICE_TYPE(GPIB_HP9134, device_ieee488_interface)
+ 
+ #endif // MAME_BUS_IEEE488_HP9133_H
+--- a/src/devices/bus/ieee488/ieee488.cpp
++++ b/src/devices/bus/ieee488/ieee488.cpp
+@@ -428,6 +428,7 @@
+ {
+ 	device.option_add("hp9122c", GPIB_HP9122C);
+ 	device.option_add("hp9133", GPIB_HP9133);
++	device.option_add("hp9134", GPIB_HP9134);
+ 	device.option_add("hp9895", GPIB_HP9895);
+ }
+ 
