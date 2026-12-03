@@ -285,7 +285,7 @@ make the emulator run single-threaded or alter emulated CPU speed.
 The script adds `hp150` to MAME's machine list, installs all seven driver files,
 applies the four core patches, and builds an SDL subset named `hp150lab`.
 The inclusion of `hp9k_3xx.cpp` in its source list supplies the IEEE-488 device
-set used by this build; it does not mean the emulated machine is an HP 9000.
+set used by this build.
 
 On success, **install the result in the project's runtime location**:
 
@@ -326,7 +326,7 @@ Build reference: [official MAME compilation instructions](https://docs.mamedev.o
 
 ### 6.1 HP-150 release-D host ROM set
 
-Place these unpacked files directly in `originals/roms/`. Linux filenames are
+Place these unpacked files directly in `originals/roms/`. Filenames are
 case-sensitive. Lowercase names shown here are the final names expected by MAME.
 
 | File | Bytes | Role |
