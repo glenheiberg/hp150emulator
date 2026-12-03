@@ -1,7 +1,4 @@
-# HP-150 emulator: quick installation on Linux Mint 22
-
-For a fresh **64-bit Linux Mint 22.x desktop**. Open Terminal with **Ctrl+Alt+T**
-and follow the steps in order, using the same terminal throughout.
+# HP-150 emulator: quick installation on Linux Mint 22/Ubuntu 24
 
 This builds our custom **MAME 0.289** emulator. Installing the distribution's
 MAME package alone does not provide our HP-150 driver. For explanations and
