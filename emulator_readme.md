@@ -1,10 +1,7 @@
 # HP-150 emulator: installation and operating manual
 
-Documentation baseline: core emulator through commit `25b8d3f` (speaker support),
-reviewed 3 December 2026.
-
 This guide installs the project's native MAME emulator for the **original 1983
-HP-150**, using a **64-bit Linux Mint 22.x desktop**. It covers a clean source
+HP-150**, using a **64-bit Linux Mint 22.x/Ubuntu 24 environment**. It covers a clean source
 build, original firmware, boot media, normal operation, persistent storage,
 keyboard, touch, graphics, sound, serial connections, backups and troubleshooting.
 
